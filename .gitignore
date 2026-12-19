@@ -1,0 +1,17 @@
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / AWS
+node_modules/
+.aws-sam/
+cdk.out/
+.env
+*.local
