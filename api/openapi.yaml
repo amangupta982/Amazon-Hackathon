@@ -1,0 +1,531 @@
+openapi: 3.0.3
+info:
+  title: Blanket Run API
+  version: 0.1.0
+  description: >
+    REST API contract for Blanket Run (AWS Hackathon — Delhi Winter Relief).
+    Coordinates volunteers moving donated blankets and jackets from collection
+    points to night shelters. Authenticated via Amazon Cognito User Pool JWTs
+    with role-based access control via `cognito:groups` (`volunteer`, `shelter`,
+    `coordinator`).
+
+servers:
+  - url: https://api.blanketrun.example.com/v1
+    description: API Gateway HTTP/REST Stage (v1)
+
+security:
+  - CognitoAuthorizer: []
+
+tags:
+  - name: Bundles
+    description: View donated winter-relief bundles at collection points
+  - name: Claims
+    description: Volunteer bundle pickup claims and releases
+  - name: Requests
+    description: Night shelter supply requests
+  - name: Deliveries
+    description: Delivery completion and handoff confirmation
+
+paths:
+  /bundles:
+    get:
+      tags: [Bundles]
+      summary: List bundles
+      description: >
+        Returns bundles filtered by status and/or collection point.
+        Allowed Cognito roles: `volunteer`, `shelter`, `coordinator`.
+      x-cognito-roles: [volunteer, shelter, coordinator]
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/BundleStatus"
+          description: Filter by bundle status (defaults to `available` if omitted).
+        - name: collectionPointId
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter bundles at a specific collection point.
+      responses:
+        "200":
+          description: List of matching bundles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Bundle"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /claims:
+    post:
+      tags: [Claims]
+      summary: Claim a bundle
+      description: >
+        Atomically claims an `available` bundle for delivery to a shelter.
+        Volunteer ID is derived from the Cognito JWT `sub` claim (coordinators
+        may optionally specify `volunteerId`).
+        Allowed Cognito roles: `volunteer`, `coordinator`.
+      x-cognito-roles: [volunteer, coordinator]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClaimRequest"
+      responses:
+        "201":
+          description: Bundle claimed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Claim"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Bundle is no longer available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /claims/{claimId}:
+    delete:
+      tags: [Claims]
+      summary: Release a claim
+      description: >
+        Releases an `active` claim and returns the bundle status to `available`.
+        Volunteers may only release their own claims; coordinators may release any.
+        Allowed Cognito roles: `volunteer`, `coordinator`.
+      x-cognito-roles: [volunteer, coordinator]
+      parameters:
+        - name: claimId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Claim released and bundle returned to available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Claim"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Claim is not active (already released or completed)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /requests:
+    get:
+      tags: [Requests]
+      summary: List shelter requests
+      description: >
+        Lists shelter supply requests filtered by status, shelterId, or urgency.
+        Allowed Cognito roles: `volunteer`, `shelter`, `coordinator`.
+      x-cognito-roles: [volunteer, shelter, coordinator]
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/RequestStatus"
+        - name: shelterId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: urgency
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Urgency"
+      responses:
+        "200":
+          description: List of shelter requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ShelterRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+    post:
+      tags: [Requests]
+      summary: Create a shelter request
+      description: >
+        Creates a new supply request for a shelter. Shelter users may only
+        create requests for their assigned shelter; coordinators may create for any.
+        Allowed Cognito roles: `shelter`, `coordinator`.
+      x-cognito-roles: [shelter, coordinator]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateShelterRequest"
+      responses:
+        "201":
+          description: Shelter request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShelterRequest"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /requests/{requestId}:
+    patch:
+      tags: [Requests]
+      summary: Update a shelter request
+      description: >
+        Updates quantity, urgency, status, or notes on an existing shelter request.
+        Shelter users may only update their own shelter's requests.
+        Allowed Cognito roles: `shelter`, `coordinator`.
+      x-cognito-roles: [shelter, coordinator]
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateShelterRequest"
+      responses:
+        "200":
+          description: Updated shelter request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShelterRequest"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /deliveries:
+    post:
+      tags: [Deliveries]
+      summary: Complete a delivery
+      description: >
+        Marks an active claim as `completed` and the associated bundle as
+        `delivered`. Optionally marks a linked `ShelterRequest` as `fulfilled`.
+        Allowed Cognito roles: `volunteer` (own claim), `shelter` (receiving shelter),
+        `coordinator`.
+      x-cognito-roles: [volunteer, shelter, coordinator]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteDeliveryRequest"
+      responses:
+        "200":
+          description: Delivery completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryReceipt"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Claim is not in `active` state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  securitySchemes:
+    CognitoAuthorizer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Amazon Cognito User Pool ID/Access Token JWT. Role is determined from
+        the `cognito:groups` claim (`volunteer`, `shelter`, `coordinator`).
+
+  responses:
+    BadRequest:
+      description: Invalid request payload or parameters
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Missing or invalid Cognito JWT
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Forbidden:
+      description: Cognito role lacks permission for this action
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    ItemType:
+      type: string
+      enum: [blanket, jacket]
+
+    BundleStatus:
+      type: string
+      enum: [available, claimed, delivered]
+
+    Urgency:
+      type: string
+      enum: [low, medium, high, critical]
+
+    RequestStatus:
+      type: string
+      enum: [open, in_progress, fulfilled, cancelled]
+
+    ClaimStatus:
+      type: string
+      enum: [active, released, completed]
+
+    BundleItem:
+      type: object
+      required: [item, qty]
+      properties:
+        item:
+          $ref: "#/components/schemas/ItemType"
+        qty:
+          type: integer
+          minimum: 1
+
+    Bundle:
+      type: object
+      required: [bundleId, collectionPointId, items, qty, status, createdAt]
+      properties:
+        bundleId:
+          type: string
+          example: bnd-001
+        collectionPointId:
+          type: string
+          example: cp-01
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/BundleItem"
+        qty:
+          type: integer
+          minimum: 1
+          description: Total count of items in the bundle
+          example: 15
+        status:
+          $ref: "#/components/schemas/BundleStatus"
+        activeClaimId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateClaimRequest:
+      type: object
+      required: [bundleId, shelterId]
+      properties:
+        bundleId:
+          type: string
+          example: bnd-001
+        shelterId:
+          type: string
+          example: shl-01
+        requestId:
+          type: string
+          nullable: true
+          example: req-001
+        volunteerId:
+          type: string
+          description: Optional; only honored for `coordinator` role
+
+    Claim:
+      type: object
+      required: [claimId, bundleId, volunteerId, shelterId, status, claimedAt]
+      properties:
+        claimId:
+          type: string
+          example: clm-001
+        bundleId:
+          type: string
+        volunteerId:
+          type: string
+        shelterId:
+          type: string
+        requestId:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/ClaimStatus"
+        claimedAt:
+          type: string
+          format: date-time
+        releasedAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    CreateShelterRequest:
+      type: object
+      required: [shelterId, item, qty, urgency]
+      properties:
+        shelterId:
+          type: string
+          example: shl-01
+        item:
+          $ref: "#/components/schemas/ItemType"
+        qty:
+          type: integer
+          minimum: 1
+        urgency:
+          $ref: "#/components/schemas/Urgency"
+        notes:
+          type: string
+          maxLength: 500
+
+    UpdateShelterRequest:
+      type: object
+      properties:
+        qty:
+          type: integer
+          minimum: 1
+        urgency:
+          $ref: "#/components/schemas/Urgency"
+        status:
+          $ref: "#/components/schemas/RequestStatus"
+        notes:
+          type: string
+          maxLength: 500
+
+    ShelterRequest:
+      type: object
+      required: [requestId, shelterId, item, qty, urgency, status, createdAt]
+      properties:
+        requestId:
+          type: string
+          example: req-001
+        shelterId:
+          type: string
+        item:
+          $ref: "#/components/schemas/ItemType"
+        qty:
+          type: integer
+          minimum: 1
+        urgency:
+          $ref: "#/components/schemas/Urgency"
+        status:
+          $ref: "#/components/schemas/RequestStatus"
+        notes:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CompleteDeliveryRequest:
+      type: object
+      required: [claimId]
+      properties:
+        claimId:
+          type: string
+          example: clm-001
+        requestId:
+          type: string
+          nullable: true
+          description: Optional ShelterRequest ID to mark as fulfilled
+        proofNote:
+          type: string
+          maxLength: 300
+
+    DeliveryReceipt:
+      type: object
+      required: [claimId, bundleId, shelterId, status, completedAt]
+      properties:
+        claimId:
+          type: string
+        bundleId:
+          type: string
+        shelterId:
+          type: string
+        requestId:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [delivered]
+        completedAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: CONFLICT
+        message:
+          type: string
+          example: Bundle bnd-001 is already claimed
