@@ -175,6 +175,16 @@ export const mockServer = {
         ? body.volunteerId
         : auth.userId;
 
+    const activeCount = db.claims.filter(
+      (c) => c.volunteerId === volunteerId && c.status === 'active'
+    ).length;
+    if (activeCount >= 2) {
+      throw new ApiError(409, {
+        code: 'CLAIM_LIMIT_EXCEEDED',
+        message: `Volunteer '${volunteerId}' already holds the maximum of 2 active claims.`,
+      });
+    }
+
     const claim: Claim = {
       claimId,
       bundleId: bundle.bundleId,

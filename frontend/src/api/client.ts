@@ -12,6 +12,10 @@ import type {
   Urgency,
 } from '../types/api';
 import { ApiError, mockServer, type AuthContextPayload } from './mockServer';
+import {
+  parseHinglishMessage,
+  type ParsedShelterMessage,
+} from '../utils/hinglishParser';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL as string | undefined;
 const USE_MOCK_API =
@@ -73,8 +77,10 @@ export function createApiClient(auth: AuthContextPayload, idToken: string | null
     },
 
     async listClaims(): Promise<{ items: Claim[] }> {
-      // Mock server provides claims for Volunteer active runs and Coordinator overview
-      return mockServer.listClaims(auth);
+      if (USE_MOCK_API) {
+        return mockServer.listClaims(auth);
+      }
+      return httpRequest('/claims', idToken);
     },
 
     async createClaim(body: CreateClaimRequest): Promise<Claim> {
@@ -100,7 +106,27 @@ export function createApiClient(auth: AuthContextPayload, idToken: string | null
       claimId: string,
       reason?: string
     ): Promise<Claim> {
-      return mockServer.flagClaimNeedsReview(auth, claimId, reason);
+      if (USE_MOCK_API) {
+        return mockServer.flagClaimNeedsReview(auth, claimId, reason);
+      }
+      return httpRequest(`/claims/${encodeURIComponent(claimId)}/review`, idToken, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      });
+    },
+
+    async parseShelterMessage(message: string): Promise<ParsedShelterMessage> {
+      if (USE_MOCK_API) {
+        return parseHinglishMessage(message);
+      }
+      try {
+        return await httpRequest<ParsedShelterMessage>('/requests/parse', idToken, {
+          method: 'POST',
+          body: JSON.stringify({ message }),
+        });
+      } catch {
+        return parseHinglishMessage(message);
+      }
     },
 
     async listRequests(params?: {
