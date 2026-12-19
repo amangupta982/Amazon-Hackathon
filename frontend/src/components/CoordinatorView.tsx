@@ -15,6 +15,7 @@ import type {
   RequestStatus,
   ShelterRequest,
 } from '../types/api';
+import { ApiError } from '../api/mockServer';
 
 interface CoordinatorViewProps {
   api: ReturnType<typeof import('../api/client').createApiClient>;
@@ -34,6 +35,13 @@ export function CoordinatorView({ api }: CoordinatorViewProps) {
   const [tab, setTab] = useState<CoordTab>('stock');
   const [loading, setLoading] = useState(true);
   const [banner, setBanner] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+
+  const getErrorMessage = (err: unknown, fallback: string): string => {
+    if (err instanceof ApiError) return err.message || fallback;
+    if (err instanceof Error && err.message) return err.message;
+    return fallback;
+  };
 
   const cpMap = useMemo(
     () => new Map(collectionPoints.map((c) => [c.collectionPointId, c])),
@@ -55,6 +63,8 @@ export function CoordinatorView({ api }: CoordinatorViewProps) {
       setBundles(bRes.items);
       setRequests(rRes.items);
       setClaims(cRes.items);
+    } catch (err) {
+      setErrorBanner(getErrorMessage(err, 'Failed to load coordinator dashboard.'));
     } finally {
       setLoading(false);
     }
@@ -94,36 +104,56 @@ export function CoordinatorView({ api }: CoordinatorViewProps) {
     status: RequestStatus
   ) {
     setBanner(null);
-    await api.updateRequest(requestId, { status });
-    await loadData();
-    setBanner(`Request ${requestId} marked as ${status}.`);
+    setErrorBanner(null);
+    try {
+      await api.updateRequest(requestId, { status });
+      await loadData();
+      setBanner(`Request ${requestId} marked as ${status}.`);
+    } catch (err) {
+      setErrorBanner(getErrorMessage(err, `Failed to update request ${requestId}.`));
+    }
   }
 
   async function handleReleaseClaim(claimId: string) {
     setBanner(null);
-    await api.releaseClaim(claimId);
-    await loadData();
-    setBanner(`Released claim ${claimId}.`);
+    setErrorBanner(null);
+    try {
+      await api.releaseClaim(claimId);
+      await loadData();
+      setBanner(`Released claim ${claimId}.`);
+    } catch (err) {
+      setErrorBanner(getErrorMessage(err, `Failed to release claim ${claimId}.`));
+    }
   }
 
   async function handleCompleteClaim(claim: Claim) {
     setBanner(null);
-    await api.completeDelivery({
-      claimId: claim.claimId,
-      requestId: claim.requestId ?? null,
-    });
-    await loadData();
-    setBanner(`Marked claim ${claim.claimId} delivered.`);
+    setErrorBanner(null);
+    try {
+      await api.completeDelivery({
+        claimId: claim.claimId,
+        requestId: claim.requestId ?? null,
+      });
+      await loadData();
+      setBanner(`Marked claim ${claim.claimId} delivered.`);
+    } catch (err) {
+      setErrorBanner(getErrorMessage(err, `Failed to complete claim ${claim.claimId}.`));
+    }
   }
 
   async function handleFlagNeedsReview(claimId: string) {
     setBanner(null);
-    await api.flagClaimNeedsReview(
-      claimId,
-      'Coordinator flagged for pickup/quantity verification'
-    );
-    await loadData();
-    setBanner(`Flagged claim ${claimId} as needs_review.`);
+    setErrorBanner(null);
+    try {
+      await api.flagClaimNeedsReview(
+        claimId,
+        'Coordinator flagged for pickup/quantity verification'
+      );
+      await loadData();
+      setBanner(`Flagged claim ${claimId} as needs_review.`);
+    } catch (err) {
+      setErrorBanner(getErrorMessage(err, `Failed to flag claim ${claimId}.`));
+    }
   }
 
   async function handleResetDemo() {
@@ -134,6 +164,19 @@ export function CoordinatorView({ api }: CoordinatorViewProps) {
 
   return (
     <div className="role-view">
+      {errorBanner && (
+        <div className="error-banner" role="alert">
+          <span>{errorBanner}</span>
+          <button
+            type="button"
+            className="btn-ghost btn-sm"
+            onClick={() => setErrorBanner(null)}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {banner && (
         <div className="success-banner">
           <CheckCircle2 size={16} />

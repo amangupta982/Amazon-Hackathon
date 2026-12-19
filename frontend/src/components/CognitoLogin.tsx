@@ -8,6 +8,7 @@ export function CognitoLogin() {
     useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showCognitoForm, setShowCognitoForm] = useState(isCognitoConfigured);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -63,49 +64,6 @@ export function CognitoLogin() {
           </span>
         </div>
 
-        <form className="login-form" onSubmit={handleSubmit}>
-          <label className="field">
-            <span>Email or Cognito Username</span>
-            <input
-              type="text"
-              placeholder="rahul.volunteer@blanketrun.in"
-              value={username}
-              onChange={(e) => {
-                clearError();
-                setUsername(e.target.value);
-              }}
-              autoComplete="username"
-              required
-            />
-          </label>
-
-          <label className="field">
-            <span>Password</span>
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => {
-                clearError();
-                setPassword(e.target.value);
-              }}
-              autoComplete="current-password"
-              required
-            />
-          </label>
-
-          {error && <div className="form-error">{error}</div>}
-
-          <button type="submit" className="btn-primary btn-full" disabled={isLoading}>
-            <Lock size={16} />
-            <span>{isLoading ? 'Signing in…' : 'Sign in with Cognito'}</span>
-          </button>
-        </form>
-
-        <div className="divider">
-          <span>or enter a role view directly</span>
-        </div>
-
         <div className="demo-role-grid">
           {demoRoles.map((item) => (
             <button
@@ -122,6 +80,62 @@ export function CognitoLogin() {
             </button>
           ))}
         </div>
+
+        {!isCognitoConfigured && !showCognitoForm ? (
+          <button
+            type="button"
+            className="btn-ghost btn-sm btn-full"
+            onClick={() => setShowCognitoForm(true)}
+          >
+            <Lock size={14} />
+            <span>Have a Cognito account? Sign in with password</span>
+          </button>
+        ) : (
+          <>
+            <div className="divider">
+              <span>or sign in with Amazon Cognito</span>
+            </div>
+
+            <form className="login-form" onSubmit={handleSubmit}>
+              <label className="field">
+                <span>Email or Cognito Username</span>
+                <input
+                  type="text"
+                  placeholder="rahul.volunteer@blanketrun.in"
+                  value={username}
+                  onChange={(e) => {
+                    clearError();
+                    setUsername(e.target.value);
+                  }}
+                  autoComplete="username"
+                  required
+                />
+              </label>
+
+              <label className="field">
+                <span>Password</span>
+                <input
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => {
+                    clearError();
+                    setPassword(e.target.value);
+                  }}
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+
+              {error && <div className="form-error">{error}</div>}
+
+              <button type="submit" className="btn-primary btn-full" disabled={isLoading}>
+                <Lock size={16} />
+                <span>{isLoading ? 'Signing in…' : 'Sign in with Cognito'}</span>
+              </button>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );
