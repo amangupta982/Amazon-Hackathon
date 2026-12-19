@@ -18,6 +18,8 @@ Resources:
     Properties:
       TableName: BlanketRunTable
       BillingMode: PAY_PER_REQUEST
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
       AttributeDefinitions:
         - AttributeName: PK
           AttributeType: S
@@ -123,6 +125,38 @@ Resources:
             Path: /claims
             Method: POST
 
+  ShelterAlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: BlanketRunShelterAlerts
+
+  ShelterRequestStreamFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/stream_processor/
+      Handler: app.lambda_handler
+      Description: Processes ShelterRequest updates/cancellations from DynamoDB Streams
+      Environment:
+        Variables:
+          SNS_TOPIC_ARN: !Ref ShelterAlertTopic
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref BlanketRunTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt ShelterAlertTopic.TopicName
+      Events:
+        ShelterRequestStream:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt BlanketRunTable.StreamArn
+            StartingPosition: TRIM_HORIZON
+            BatchSize: 10
+            BisectBatchOnFunctionError: true
+            MaximumRetryAttempts: 3
+            FilterCriteria:
+              Filters:
+                - Pattern: '{"eventName": ["MODIFY", "REMOVE"]}'
+
 Outputs:
   ApiEndpoint:
     Description: HTTP API endpoint URL
@@ -130,6 +164,12 @@ Outputs:
   TableName:
     Description: DynamoDB table name
     Value: !Ref BlanketRunTable
+  TableStreamArn:
+    Description: DynamoDB Stream ARN
+    Value: !GetAtt BlanketRunTable.StreamArn
+  ShelterAlertTopicArn:
+    Description: SNS topic ARN for shelter request alerts
+    Value: !Ref ShelterAlertTopic
   UserPoolId:
     Description: Cognito User Pool ID
     Value: !Ref BlanketRunUserPool
