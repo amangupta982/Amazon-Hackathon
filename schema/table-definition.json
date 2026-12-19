@@ -1,6 +1,10 @@
 {
   "TableName": "BlanketRunTable",
   "BillingMode": "PAY_PER_REQUEST",
+  "StreamSpecification": {
+    "StreamEnabled": true,
+    "StreamViewType": "NEW_AND_OLD_IMAGES"
+  },
   "AttributeDefinitions": [
     { "AttributeName": "PK", "AttributeType": "S" },
     { "AttributeName": "SK", "AttributeType": "S" },
