@@ -775,6 +775,40 @@ button:disabled {
   font-weight: 600;
 }
 
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fdeceb;
+  color: #9b2226;
+  border: 1px solid #f4c2be;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.hinglish-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fdf6ec;
+  border: 1px dashed #e2be8a;
+  margin-bottom: 14px;
+}
+
+.hinglish-row {
+  display: flex;
+  gap: 8px;
+}
+
+.hinglish-row input {
+  flex: 1;
+}
+
 .empty-state {
   text-align: center;
   padding: 24px 12px;

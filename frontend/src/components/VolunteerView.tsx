@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -60,11 +60,19 @@ export function VolunteerView({ api }: VolunteerViewProps) {
   }>({ visible: false, bundleId: null, alternatives: [] });
 
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [suggestedRoute, setSuggestedRoute] = useState<SuggestedRoute | null>(
     null
   );
   const [routedClaimId, setRoutedClaimId] = useState<string | null>(null);
   const [syncTransport, setSyncTransport] = useState<SyncTransport>('polling');
+  const hasInitializedShelter = useRef(false);
+
+  const getErrorMessage = (err: unknown, fallback: string): string => {
+    if (err instanceof ApiError) return err.message || fallback;
+    if (err instanceof Error && err.message) return err.message;
+    return fallback;
+  };
 
   const cpMap = useMemo(
     () => new Map<string, CollectionPoint>(collectionPoints.map((c) => [c.collectionPointId, c])),
@@ -86,6 +94,10 @@ export function VolunteerView({ api }: VolunteerViewProps) {
       setBundles(bRes.items);
       setRequests(rRes.items);
       setClaims(cRes.items);
+    } catch (err) {
+      if (!silent) {
+        setErrorBanner(getErrorMessage(err, 'Unable to load relief data.'));
+      }
     } finally {
       if (!silent) setLoading(false);
     }
@@ -103,14 +115,16 @@ export function VolunteerView({ api }: VolunteerViewProps) {
     return () => sync.stop();
   }, [loadData]);
 
-  // Default to the shelter with the highest urgency open request
+  // Default once to the shelter with the highest urgency open request
   useEffect(() => {
+    if (hasInitializedShelter.current || requests.length === 0) return;
     const criticalReq = requests.find(
       (r) => r.status === 'open' && r.urgency === 'critical'
     );
     if (criticalReq) {
       setSelectedShelterId(criticalReq.shelterId);
     }
+    hasInitializedShelter.current = true;
   }, [requests]);
 
   const availableBundles = useMemo(() => {
@@ -169,6 +183,7 @@ export function VolunteerView({ api }: VolunteerViewProps) {
   async function handleClaim(bundleId: string, forceNoSim = false) {
     setBusyBundleId(bundleId);
     setStatusBanner(null);
+    setErrorBanner(null);
 
     try {
       if (simulateRace && !forceNoSim) {
@@ -192,19 +207,26 @@ export function VolunteerView({ api }: VolunteerViewProps) {
       );
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        const fresh = await api.listBundles();
-        setBundles(fresh.items);
-        const alternatives = findNearbyAlternatives(
-          bundleId,
-          fresh.items,
-          collectionPoints,
-          2
-        );
-        setConflictState({
-          visible: true,
-          bundleId,
-          alternatives,
-        });
+        if (err.code === 'CLAIM_LIMIT_EXCEEDED') {
+          setErrorBanner(err.message);
+          setConflictState({ visible: false, bundleId: null, alternatives: [] });
+        } else {
+          const fresh = await api.listBundles();
+          setBundles(fresh.items);
+          const alternatives = findNearbyAlternatives(
+            bundleId,
+            fresh.items,
+            collectionPoints,
+            2
+          );
+          setConflictState({
+            visible: true,
+            bundleId,
+            alternatives,
+          });
+        }
+      } else {
+        setErrorBanner(getErrorMessage(err, `Failed to claim ${bundleId}.`));
       }
     } finally {
       setBusyBundleId(null);
@@ -213,6 +235,7 @@ export function VolunteerView({ api }: VolunteerViewProps) {
 
   async function handleCompleteDelivery(claim: Claim) {
     setBusyClaimId(claim.claimId);
+    setErrorBanner(null);
     try {
       await api.completeDelivery({
         claimId: claim.claimId,
@@ -221,6 +244,8 @@ export function VolunteerView({ api }: VolunteerViewProps) {
       });
       await loadData();
       setStatusBanner(`Delivery completed for ${claim.bundleId}! Thank you.`);
+    } catch (err) {
+      setErrorBanner(getErrorMessage(err, `Failed to complete delivery for ${claim.bundleId}.`));
     } finally {
       setBusyClaimId(null);
     }
@@ -228,10 +253,13 @@ export function VolunteerView({ api }: VolunteerViewProps) {
 
   async function handleReleaseClaim(claimId: string) {
     setBusyClaimId(claimId);
+    setErrorBanner(null);
     try {
       await api.releaseClaim(claimId);
       await loadData();
       setStatusBanner(`Claim ${claimId} released back to available pool.`);
+    } catch (err) {
+      setErrorBanner(getErrorMessage(err, `Failed to release claim ${claimId}.`));
     } finally {
       setBusyClaimId(null);
     }
@@ -248,6 +276,19 @@ export function VolunteerView({ api }: VolunteerViewProps) {
           setConflictState({ visible: false, bundleId: null, alternatives: [] })
         }
       />
+
+      {errorBanner && (
+        <div className="error-banner" role="alert">
+          <span>{errorBanner}</span>
+          <button
+            type="button"
+            className="btn-ghost btn-sm"
+            onClick={() => setErrorBanner(null)}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {statusBanner && (
         <div className="success-banner">
