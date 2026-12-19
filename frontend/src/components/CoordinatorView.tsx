@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  AlertTriangle,
   CheckCircle2,
   ClipboardList,
   Package,
@@ -113,6 +114,16 @@ export function CoordinatorView({ api }: CoordinatorViewProps) {
     });
     await loadData();
     setBanner(`Marked claim ${claim.claimId} delivered.`);
+  }
+
+  async function handleFlagNeedsReview(claimId: string) {
+    setBanner(null);
+    await api.flagClaimNeedsReview(
+      claimId,
+      'Coordinator flagged for pickup/quantity verification'
+    );
+    await loadData();
+    setBanner(`Flagged claim ${claimId} as needs_review.`);
   }
 
   async function handleResetDemo() {
@@ -329,7 +340,7 @@ export function CoordinatorView({ api }: CoordinatorViewProps) {
                         {claim.claimId} · {claim.bundleId}
                       </strong>
                       <span className={`pill claim-${claim.status}`}>
-                        {claim.status}
+                        {claim.status.replace('_', ' ')}
                       </span>
                     </div>
                     <p className="muted-sm">
@@ -337,8 +348,19 @@ export function CoordinatorView({ api }: CoordinatorViewProps) {
                       {cp?.locality ?? 'Hub'} → {shl?.locality ?? claim.shelterId}
                     </p>
                   </div>
-                  {claim.status === 'active' && (
+                  {(claim.status === 'active' ||
+                    claim.status === 'needs_review') && (
                     <div className="item-actions">
+                      {claim.status === 'active' && (
+                        <button
+                          type="button"
+                          className="btn-ghost btn-sm"
+                          onClick={() => handleFlagNeedsReview(claim.claimId)}
+                        >
+                          <AlertTriangle size={14} />
+                          Needs Review
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="btn-secondary btn-sm"

@@ -1,3 +1,5 @@
+import { Navigation } from 'lucide-react';
+import type { SuggestedRoute } from '../services/locationService';
 import type {
   Bundle,
   Claim,
@@ -15,6 +17,7 @@ interface DelhiMapProps {
   claims?: Claim[];
   selectedCpId: string | null;
   selectedShelterId: string | null;
+  suggestedRoute?: SuggestedRoute | null;
   onSelectCp: (cpId: string | null) => void;
   onSelectShelter: (shelterId: string) => void;
 }
@@ -53,6 +56,7 @@ export function DelhiMap({
   claims = [],
   selectedCpId,
   selectedShelterId,
+  suggestedRoute = null,
   onSelectCp,
   onSelectShelter,
 }: DelhiMapProps) {
@@ -81,7 +85,7 @@ export function DelhiMap({
   }
 
   const activeRoutes = claims
-    .filter((c) => c.status === 'active')
+    .filter((c) => c.status === 'active' || c.status === 'needs_review')
     .map((c) => {
       const bundle = bundleMap.get(c.bundleId);
       const cp = bundle ? cpMap.get(bundle.collectionPointId) : undefined;
@@ -94,6 +98,13 @@ export function DelhiMap({
       };
     })
     .filter((r): r is NonNullable<typeof r> => r !== null);
+
+  const suggestedPoints = suggestedRoute
+    ? suggestedRoute.geometry
+        .map(([lng, lat]) => project(lat, lng))
+        .map((p) => `${p.x},${p.y}`)
+        .join(' ')
+    : null;
 
   return (
     <div className="map-card">
@@ -165,9 +176,32 @@ export function DelhiMap({
               stroke="#D9822B"
               strokeWidth="2.5"
               strokeDasharray="5 4"
-              opacity="0.85"
+              opacity="0.7"
             />
           ))}
+
+          {/* Amazon Location Service suggested route for claimed bundle */}
+          {suggestedPoints && (
+            <g>
+              <polyline
+                points={suggestedPoints}
+                fill="none"
+                stroke="#C85A32"
+                strokeWidth="7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity="0.22"
+              />
+              <polyline
+                points={suggestedPoints}
+                fill="none"
+                stroke="#C85A32"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+          )}
 
           {/* Shelters */}
           {shelters.map((shl) => {
@@ -275,6 +309,27 @@ export function DelhiMap({
           <span className="legend-dot dot-crit" /> Critical Need
         </span>
       </div>
+
+      {suggestedRoute && (
+        <div className="route-summary-bar">
+          <div className="route-summary-left">
+            <span className="route-badge">
+              <Navigation size={14} />
+              Suggested Route
+            </span>
+            <div>
+              <strong>
+                {suggestedRoute.fromName} → {suggestedRoute.toName}
+              </strong>
+              <p className="muted-xs">{suggestedRoute.corridorHint}</p>
+            </div>
+          </div>
+          <div className="route-metrics">
+            <span className="pill pill-warm">{suggestedRoute.distanceKm} km</span>
+            <span className="pill pill-pine">~{suggestedRoute.durationMinutes} min</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

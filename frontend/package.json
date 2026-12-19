@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aws-sdk/client-location": "^3.1194.0",
     "aws-amplify": "^6.12.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",

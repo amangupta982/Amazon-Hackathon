@@ -96,6 +96,13 @@ export function createApiClient(auth: AuthContextPayload, idToken: string | null
       });
     },
 
+    async flagClaimNeedsReview(
+      claimId: string,
+      reason?: string
+    ): Promise<Claim> {
+      return mockServer.flagClaimNeedsReview(auth, claimId, reason);
+    },
+
     async listRequests(params?: {
       status?: RequestStatus;
       shelterId?: string;

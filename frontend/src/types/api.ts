@@ -2,7 +2,7 @@ export type ItemType = 'blanket' | 'jacket';
 export type BundleStatus = 'available' | 'claimed' | 'delivered';
 export type Urgency = 'low' | 'medium' | 'high' | 'critical';
 export type RequestStatus = 'open' | 'in_progress' | 'fulfilled' | 'cancelled';
-export type ClaimStatus = 'active' | 'released' | 'completed';
+export type ClaimStatus = 'active' | 'needs_review' | 'released' | 'completed';
 export type CognitoRole = 'volunteer' | 'shelter' | 'coordinator';
 
 export interface BundleItem {
@@ -35,6 +35,7 @@ export interface Claim {
   shelterId: string;
   requestId?: string | null;
   status: ClaimStatus;
+  reviewReason?: string | null;
   claimedAt: string;
   releasedAt?: string | null;
   completedAt?: string | null;

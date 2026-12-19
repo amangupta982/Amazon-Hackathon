@@ -1,14 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   MapPin,
+  Navigation,
   Package,
+  Radio,
   RefreshCw,
   RotateCcw,
   Sparkles,
   Zap,
 } from 'lucide-react';
 import { ApiError } from '../api/mockServer';
+import {
+  calculateSuggestedRoute,
+  type SuggestedRoute,
+} from '../services/locationService';
+import { startRealtimeSync, type SyncTransport } from '../services/realtimeSync';
 import type {
   Bundle,
   Claim,
@@ -52,6 +60,11 @@ export function VolunteerView({ api }: VolunteerViewProps) {
   }>({ visible: false, bundleId: null, alternatives: [] });
 
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+  const [suggestedRoute, setSuggestedRoute] = useState<SuggestedRoute | null>(
+    null
+  );
+  const [routedClaimId, setRoutedClaimId] = useState<string | null>(null);
+  const [syncTransport, setSyncTransport] = useState<SyncTransport>('polling');
 
   const cpMap = useMemo(
     () => new Map<string, CollectionPoint>(collectionPoints.map((c) => [c.collectionPointId, c])),
@@ -62,8 +75,8 @@ export function VolunteerView({ api }: VolunteerViewProps) {
     [shelters]
   );
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [bRes, rRes, cRes] = await Promise.all([
         api.listBundles(),
@@ -74,12 +87,20 @@ export function VolunteerView({ api }: VolunteerViewProps) {
       setRequests(rRes.items);
       setClaims(cRes.items);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [api]);
 
   useEffect(() => {
     loadData();
+    const sync = startRealtimeSync({
+      intervalMs: 4000,
+      onSync: () => {
+        loadData(true);
+      },
+    });
+    setSyncTransport(sync.transport);
+    return () => sync.stop();
   }, [loadData]);
 
   // Default to the shelter with the highest urgency open request
@@ -107,9 +128,35 @@ export function VolunteerView({ api }: VolunteerViewProps) {
   }, [bundles, selectedCpId, itemFilter]);
 
   const activeClaims = useMemo(
-    () => claims.filter((c) => c.status === 'active'),
+    () =>
+      claims.filter(
+        (c) => c.status === 'active' || c.status === 'needs_review'
+      ),
     [claims]
   );
+
+  // Calculate suggested route via Amazon Location Service for the active claimed bundle
+  useEffect(() => {
+    const targetClaim =
+      activeClaims.find((c) => c.claimId === routedClaimId) ?? activeClaims[0];
+    if (!targetClaim) {
+      setSuggestedRoute(null);
+      return;
+    }
+
+    const bundle = bundles.find((b) => b.bundleId === targetClaim.bundleId);
+    const cp = bundle ? cpMap.get(bundle.collectionPointId) : undefined;
+    const shl = shelterMap.get(targetClaim.shelterId);
+    if (!cp || !shl) return;
+
+    let cancelled = false;
+    calculateSuggestedRoute(cp, shl).then((route) => {
+      if (!cancelled) setSuggestedRoute(route);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeClaims, bundles, cpMap, routedClaimId, shelterMap]);
 
   const matchingOpenRequest = useMemo(() => {
     return requests.find(
@@ -209,6 +256,19 @@ export function VolunteerView({ api }: VolunteerViewProps) {
         </div>
       )}
 
+      <div className="live-sync-bar">
+        <span className="live-sync-pill">
+          <Radio size={13} />
+          Live Sync:{' '}
+          {syncTransport === 'appsync-ws'
+            ? 'AppSync WebSocket'
+            : 'Auto-polling (4s)'}
+        </span>
+        <span className="muted-xs">
+          Claim status &amp; &ldquo;needs_review&rdquo; updates appear automatically
+        </span>
+      </div>
+
       <DelhiMap
         collectionPoints={collectionPoints}
         shelters={shelters}
@@ -217,6 +277,7 @@ export function VolunteerView({ api }: VolunteerViewProps) {
         claims={activeClaims}
         selectedCpId={selectedCpId}
         selectedShelterId={selectedShelterId}
+        suggestedRoute={suggestedRoute}
         onSelectCp={setSelectedCpId}
         onSelectShelter={setSelectedShelterId}
       />
@@ -233,22 +294,45 @@ export function VolunteerView({ api }: VolunteerViewProps) {
               const cp = bundle ? cpMap.get(bundle.collectionPointId) : undefined;
               const shl = shelterMap.get(claim.shelterId);
               const isBusy = busyClaimId === claim.claimId;
+              const isNeedsReview = claim.status === 'needs_review';
+              const isRouted =
+                (routedClaimId ?? activeClaims[0]?.claimId) === claim.claimId;
 
               return (
-                <div key={claim.claimId} className="item-card active-run-card">
+                <div
+                  key={claim.claimId}
+                  className={`item-card ${isNeedsReview ? 'review-run-card' : 'active-run-card'}`}
+                >
                   <div className="item-card-main">
                     <div className="item-title-row">
                       <strong>{claim.bundleId}</strong>
                       <span className="pill pill-amber">
                         {bundle?.qty ?? '?'} items
                       </span>
+                      {isNeedsReview && (
+                        <span className="pill urgency-critical">
+                          <AlertTriangle size={11} /> Needs Review
+                        </span>
+                      )}
                     </div>
                     <p className="muted-sm">
                       Pickup: <strong>{cp?.name ?? 'Hub'}</strong> → Drop:{' '}
                       <strong>{shl?.name ?? claim.shelterId}</strong>
                     </p>
+                    {isNeedsReview && claim.reviewReason && (
+                      <p className="review-note">{claim.reviewReason}</p>
+                    )}
                   </div>
                   <div className="item-actions">
+                    <button
+                      type="button"
+                      className={`btn-sm ${isRouted ? 'btn-primary' : 'btn-ghost'}`}
+                      onClick={() => setRoutedClaimId(claim.claimId)}
+                      title="Show suggested route on map"
+                    >
+                      <Navigation size={14} />
+                      Route
+                    </button>
                     <button
                       type="button"
                       className="btn-secondary btn-sm"
@@ -286,7 +370,7 @@ export function VolunteerView({ api }: VolunteerViewProps) {
           <button
             type="button"
             className="btn-ghost btn-sm"
-            onClick={loadData}
+            onClick={() => loadData(false)}
             disabled={loading}
           >
             <RefreshCw size={14} />

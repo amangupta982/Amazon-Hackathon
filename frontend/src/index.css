@@ -557,6 +557,80 @@ button:disabled {
   color: #9b5812;
 }
 
+.claim-needs_review {
+  background: #fde8e6;
+  color: var(--crimson);
+}
+
+.live-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.live-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #edf5f3;
+  color: var(--pine);
+  border: 1px solid #cce0db;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.route-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fdf6ee;
+  border: 1px solid #ecd6bd;
+}
+
+.route-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.route-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--ember);
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.route-metrics {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.review-run-card {
+  background: #fff5f4;
+  border-color: #f3c1bc;
+}
+
+.review-note {
+  font-size: 0.8rem;
+  color: var(--crimson);
+  font-weight: 600;
+}
+
 /* Map */
 .map-svg-wrap {
   width: 100%;

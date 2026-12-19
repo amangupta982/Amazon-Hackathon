@@ -1,4 +1,5 @@
 import seedJson from '../data/seed-data.json';
+import { notifyRealtimeChange } from '../services/realtimeSync';
 import type {
   Bundle,
   BundleStatus,
@@ -224,7 +225,7 @@ export const mockServer = {
       });
     }
 
-    if (claim.status !== 'active') {
+    if (claim.status !== 'active' && claim.status !== 'needs_review') {
       throw new ApiError(409, {
         code: 'CONFLICT',
         message: `Claim ${claimId} is not active (status: ${claim.status}).`,
@@ -242,6 +243,37 @@ export const mockServer = {
       bundle.updatedAt = now;
     }
 
+    notifyRealtimeChange('claim_released');
+    return claim;
+  },
+
+  async flagClaimNeedsReview(
+    auth: AuthContextPayload,
+    claimId: string,
+    reason?: string
+  ): Promise<Claim> {
+    await delay(140);
+    requireRole(auth, ['coordinator']);
+
+    const claim = db.claims.find((c) => c.claimId === claimId);
+    if (!claim) {
+      throw new ApiError(404, {
+        code: 'NOT_FOUND',
+        message: `Claim ${claimId} not found.`,
+      });
+    }
+
+    if (claim.status !== 'active' && claim.status !== 'needs_review') {
+      throw new ApiError(409, {
+        code: 'CONFLICT',
+        message: `Only active claims can be flagged for review.`,
+      });
+    }
+
+    claim.status = 'needs_review';
+    claim.reviewReason =
+      reason?.trim() || 'Coordinator requested pickup/quantity verification';
+    notifyRealtimeChange('claim_needs_review');
     return claim;
   },
 
@@ -381,7 +413,7 @@ export const mockServer = {
       });
     }
 
-    if (claim.status !== 'active') {
+    if (claim.status !== 'active' && claim.status !== 'needs_review') {
       throw new ApiError(409, {
         code: 'CONFLICT',
         message: `Claim ${claim.claimId} is not in active state.`,
@@ -408,6 +440,7 @@ export const mockServer = {
       }
     }
 
+    notifyRealtimeChange('delivery_completed');
     return {
       claimId: claim.claimId,
       bundleId: claim.bundleId,
