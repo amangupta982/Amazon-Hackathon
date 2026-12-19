@@ -18,6 +18,7 @@
 | **Shelter** | `SHELTER#<shelterId>` | `METADATA` | `ENTITY#SHELTER` | `DELHI#<shelterId>` | — | — |
 | **ShelterRequest** | `SHELTER#<shelterId>` | `REQ#<requestId>` | `REQ_STATUS#<status>` | `<urgencyRank>#<createdAt>#<requestId>` | `REQ#<requestId>` | `METADATA` |
 | **Claim** | `BUNDLE#<bundleId>` | `CLAIM#<claimId>` | `VOLUNTEER#<volunteerId>` | `CLAIM#<status>#<claimedAt>#<claimId>` | `CLAIM#<claimId>` | `METADATA` |
+| **Volunteer (Counter)** | `VOLUNTEER#<volunteerId>` | `METADATA` | — | — | — | — |
 
 > **Note on `urgencyRank`:** Map `critical -> 1`, `high -> 2`, `medium -> 3`, `low -> 4` so `GSI1SK` sorts ascending by highest urgency first.
 
@@ -91,7 +92,7 @@
 | :--- | :--- | :--- |
 | **List all bundles by status** | `GET /bundles?status=available` | `Query` **GSI1**: `GSI1PK = BUNDLE_STATUS#<status>` |
 | **List bundles at collection point** | `GET /bundles?collectionPointId=cp-01` | `Query` **GSI2**: `GSI2PK = CP#<cpId>` and `begins_with(GSI2SK, "BUNDLE#")` |
-| **Claim bundle** | `POST /claims` | `TransactWriteItems`: (1) `UpdateItem` Bundle `status = claimed`, `activeClaimId = <claimId>` with `ConditionExpression: status = :available`; (2) `PutItem` Claim `status = active` |
+| **Claim bundle** | `POST /claims` | `TransactWriteItems`: (1) `UpdateItem` Bundle `status = claimed`, `activeClaimId = <claimId>` with `ConditionExpression: attribute_exists(PK) AND #status = :available`; (2) `UpdateItem` `VOLUNTEER#<volunteerId>` `ADD activeClaimCount 1` with `ConditionExpression: attribute_not_exists(activeClaimCount) OR activeClaimCount < 2`; (3) `PutItem` Claim `status = active` |
 | **Release claim** | `DELETE /claims/{claimId}` | `Query` **GSI2** (`CLAIM#<claimId>`) -> `TransactWriteItems`: (1) `UpdateItem` Claim `status = released` (`ConditionExpression: status = :active` & owner/coordinator check); (2) `UpdateItem` Bundle `status = available`, `activeClaimId = null` |
 | **Create shelter request** | `POST /requests` | `PutItem` `PK = SHELTER#<shelterId>`, `SK = REQ#<requestId>` |
 | **Update shelter request** | `PATCH /requests/{requestId}` | `Query` **GSI2** (`REQ#<requestId>`) to resolve `PK/SK` -> `UpdateItem` (`qty`, `urgency`, `status`, `GSI1PK`, `GSI1SK`) |
