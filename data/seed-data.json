@@ -1,0 +1,419 @@
+{
+  "metadata": {
+    "city": "New Delhi, India",
+    "theme": "Winter Relief",
+    "generatedAt": "2026-12-19T14:00:00Z"
+  },
+  "collectionPoints": [
+    {
+      "collectionPointId": "cp-01",
+      "name": "Connaught Place Relief Hub",
+      "locality": "Connaught Place",
+      "address": "Block B, Inner Circle, Connaught Place, New Delhi 110001",
+      "lat": 28.6315,
+      "lng": 77.2167,
+      "contactPhone": "+91-98110-10001",
+      "openHours": "08:00-21:00"
+    },
+    {
+      "collectionPointId": "cp-02",
+      "name": "Hauz Khas Community Center",
+      "locality": "Hauz Khas",
+      "address": "Aurobindo Marg, Hauz Khas Enclave, New Delhi 110016",
+      "lat": 28.5494,
+      "lng": 77.2001,
+      "contactPhone": "+91-98110-10002",
+      "openHours": "09:00-20:00"
+    },
+    {
+      "collectionPointId": "cp-03",
+      "name": "Karol Bagh Metro Drop-off",
+      "locality": "Karol Bagh",
+      "address": "Pusa Road, Near Karol Bagh Metro Gate 2, New Delhi 110005",
+      "lat": 28.6440,
+      "lng": 77.1886,
+      "contactPhone": "+91-98110-10003",
+      "openHours": "08:30-21:30"
+    },
+    {
+      "collectionPointId": "cp-04",
+      "name": "Rohini Sector 7 Civic Kendra",
+      "locality": "Rohini",
+      "address": "Pocket C, Sector 7, Rohini, New Delhi 110085",
+      "lat": 28.7041,
+      "lng": 77.1025,
+      "contactPhone": "+91-98110-10004",
+      "openHours": "09:00-19:30"
+    }
+  ],
+  "shelters": [
+    {
+      "shelterId": "shl-01",
+      "name": "Kashmere Gate Rain Basera",
+      "locality": "Kashmere Gate",
+      "address": "ISBT Lothian Road, Kashmere Gate, New Delhi 110006",
+      "lat": 28.6675,
+      "lng": 77.2282,
+      "capacity": 120,
+      "contactName": "Rajesh Sharma",
+      "contactPhone": "+91-98110-20001"
+    },
+    {
+      "shelterId": "shl-02",
+      "name": "AIIMS Safdarjung Night Shelter",
+      "locality": "Safdarjung",
+      "address": "Ring Road, Opposite AIIMS Gate 1, New Delhi 110029",
+      "lat": 28.5672,
+      "lng": 77.2100,
+      "capacity": 95,
+      "contactName": "Sunita Devi",
+      "contactPhone": "+91-98110-20002"
+    },
+    {
+      "shelterId": "shl-03",
+      "name": "Nizamuddin Basti Winter Shelter",
+      "locality": "Nizamuddin",
+      "address": "Lodhi Road Flyover Underpass, Nizamuddin West, New Delhi 110013",
+      "lat": 28.5916,
+      "lng": 77.2435,
+      "capacity": 80,
+      "contactName": "Imran Khan",
+      "contactPhone": "+91-98110-20003"
+    },
+    {
+      "shelterId": "shl-04",
+      "name": "Anand Vihar ISBT Rain Basera",
+      "locality": "Anand Vihar",
+      "address": "Anand Vihar Terminal Road, Patparganj, New Delhi 110092",
+      "lat": 28.6469,
+      "lng": 77.3160,
+      "capacity": 150,
+      "contactName": "Meena Kumari",
+      "contactPhone": "+91-98110-20004"
+    },
+    {
+      "shelterId": "shl-05",
+      "name": "Jama Masjid Night Shelter",
+      "locality": "Chandni Chowk",
+      "address": "Meena Bazaar, Jama Masjid Gate 3, Old Delhi 110006",
+      "lat": 28.6507,
+      "lng": 77.2334,
+      "capacity": 110,
+      "contactName": "Arvind Verma",
+      "contactPhone": "+91-98110-20005"
+    }
+  ],
+  "bundles": [
+    {
+      "bundleId": "bnd-001",
+      "collectionPointId": "cp-01",
+      "items": [{ "item": "blanket", "qty": 10 }],
+      "qty": 10,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T08:15:00Z"
+    },
+    {
+      "bundleId": "bnd-002",
+      "collectionPointId": "cp-01",
+      "items": [{ "item": "jacket", "qty": 8 }],
+      "qty": 8,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T08:30:00Z"
+    },
+    {
+      "bundleId": "bnd-003",
+      "collectionPointId": "cp-01",
+      "items": [{ "item": "blanket", "qty": 6 }, { "item": "jacket", "qty": 4 }],
+      "qty": 10,
+      "status": "claimed",
+      "activeClaimId": "clm-001",
+      "createdAt": "2026-12-19T08:45:00Z"
+    },
+    {
+      "bundleId": "bnd-004",
+      "collectionPointId": "cp-01",
+      "items": [{ "item": "blanket", "qty": 12 }],
+      "qty": 12,
+      "status": "delivered",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T09:00:00Z"
+    },
+    {
+      "bundleId": "bnd-005",
+      "collectionPointId": "cp-01",
+      "items": [{ "item": "jacket", "qty": 15 }],
+      "qty": 15,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T09:15:00Z"
+    },
+    {
+      "bundleId": "bnd-006",
+      "collectionPointId": "cp-02",
+      "items": [{ "item": "blanket", "qty": 8 }, { "item": "jacket", "qty": 6 }],
+      "qty": 14,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T09:30:00Z"
+    },
+    {
+      "bundleId": "bnd-007",
+      "collectionPointId": "cp-02",
+      "items": [{ "item": "blanket", "qty": 20 }],
+      "qty": 20,
+      "status": "claimed",
+      "activeClaimId": "clm-002",
+      "createdAt": "2026-12-19T09:45:00Z"
+    },
+    {
+      "bundleId": "bnd-008",
+      "collectionPointId": "cp-02",
+      "items": [{ "item": "jacket", "qty": 10 }],
+      "qty": 10,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T10:00:00Z"
+    },
+    {
+      "bundleId": "bnd-009",
+      "collectionPointId": "cp-02",
+      "items": [{ "item": "blanket", "qty": 5 }, { "item": "jacket", "qty": 5 }],
+      "qty": 10,
+      "status": "delivered",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T10:15:00Z"
+    },
+    {
+      "bundleId": "bnd-010",
+      "collectionPointId": "cp-02",
+      "items": [{ "item": "blanket", "qty": 16 }],
+      "qty": 16,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T10:30:00Z"
+    },
+    {
+      "bundleId": "bnd-011",
+      "collectionPointId": "cp-03",
+      "items": [{ "item": "jacket", "qty": 12 }],
+      "qty": 12,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T10:45:00Z"
+    },
+    {
+      "bundleId": "bnd-012",
+      "collectionPointId": "cp-03",
+      "items": [{ "item": "blanket", "qty": 14 }],
+      "qty": 14,
+      "status": "claimed",
+      "activeClaimId": "clm-003",
+      "createdAt": "2026-12-19T11:00:00Z"
+    },
+    {
+      "bundleId": "bnd-013",
+      "collectionPointId": "cp-03",
+      "items": [{ "item": "blanket", "qty": 7 }, { "item": "jacket", "qty": 3 }],
+      "qty": 10,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T11:15:00Z"
+    },
+    {
+      "bundleId": "bnd-014",
+      "collectionPointId": "cp-03",
+      "items": [{ "item": "jacket", "qty": 9 }],
+      "qty": 9,
+      "status": "delivered",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T11:30:00Z"
+    },
+    {
+      "bundleId": "bnd-015",
+      "collectionPointId": "cp-03",
+      "items": [{ "item": "blanket", "qty": 18 }],
+      "qty": 18,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T11:45:00Z"
+    },
+    {
+      "bundleId": "bnd-016",
+      "collectionPointId": "cp-04",
+      "items": [{ "item": "blanket", "qty": 10 }, { "item": "jacket", "qty": 5 }],
+      "qty": 15,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T12:00:00Z"
+    },
+    {
+      "bundleId": "bnd-017",
+      "collectionPointId": "cp-04",
+      "items": [{ "item": "jacket", "qty": 14 }],
+      "qty": 14,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T12:15:00Z"
+    },
+    {
+      "bundleId": "bnd-018",
+      "collectionPointId": "cp-04",
+      "items": [{ "item": "blanket", "qty": 22 }],
+      "qty": 22,
+      "status": "claimed",
+      "activeClaimId": "clm-004",
+      "createdAt": "2026-12-19T12:30:00Z"
+    },
+    {
+      "bundleId": "bnd-019",
+      "collectionPointId": "cp-04",
+      "items": [{ "item": "blanket", "qty": 8 }, { "item": "jacket", "qty": 8 }],
+      "qty": 16,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T12:45:00Z"
+    },
+    {
+      "bundleId": "bnd-020",
+      "collectionPointId": "cp-04",
+      "items": [{ "item": "blanket", "qty": 12 }],
+      "qty": 12,
+      "status": "available",
+      "activeClaimId": null,
+      "createdAt": "2026-12-19T13:00:00Z"
+    }
+  ],
+  "shelterRequests": [
+    {
+      "requestId": "req-001",
+      "shelterId": "shl-01",
+      "item": "blanket",
+      "qty": 25,
+      "urgency": "critical",
+      "status": "open",
+      "notes": "Cold wave alert; extra occupancy tonight near ISBT",
+      "createdAt": "2026-12-19T07:30:00Z"
+    },
+    {
+      "requestId": "req-002",
+      "shelterId": "shl-02",
+      "item": "jacket",
+      "qty": 15,
+      "urgency": "high",
+      "status": "in_progress",
+      "notes": "Patient attendants waiting outside emergency ward",
+      "createdAt": "2026-12-19T08:00:00Z"
+    },
+    {
+      "requestId": "req-003",
+      "shelterId": "shl-03",
+      "item": "blanket",
+      "qty": 12,
+      "urgency": "medium",
+      "status": "fulfilled",
+      "notes": "Delivered from Connaught Place hub",
+      "createdAt": "2026-12-19T08:20:00Z"
+    },
+    {
+      "requestId": "req-004",
+      "shelterId": "shl-04",
+      "item": "blanket",
+      "qty": 30,
+      "urgency": "critical",
+      "status": "open",
+      "notes": "High migrant influx at Anand Vihar terminal",
+      "createdAt": "2026-12-19T09:10:00Z"
+    },
+    {
+      "requestId": "req-005",
+      "shelterId": "shl-05",
+      "item": "jacket",
+      "qty": 20,
+      "urgency": "high",
+      "status": "open",
+      "notes": "Adult men/women winter jackets needed",
+      "createdAt": "2026-12-19T10:00:00Z"
+    }
+  ],
+  "claims": [
+    {
+      "claimId": "clm-001",
+      "bundleId": "bnd-003",
+      "volunteerId": "vol-rahul-01",
+      "shelterId": "shl-01",
+      "requestId": "req-001",
+      "status": "active",
+      "claimedAt": "2026-12-19T11:05:00Z",
+      "releasedAt": null,
+      "completedAt": null
+    },
+    {
+      "claimId": "clm-002",
+      "bundleId": "bnd-007",
+      "volunteerId": "vol-priya-02",
+      "shelterId": "shl-02",
+      "requestId": "req-002",
+      "status": "active",
+      "claimedAt": "2026-12-19T11:30:00Z",
+      "releasedAt": null,
+      "completedAt": null
+    },
+    {
+      "claimId": "clm-003",
+      "bundleId": "bnd-012",
+      "volunteerId": "vol-amit-03",
+      "shelterId": "shl-04",
+      "requestId": "req-004",
+      "status": "active",
+      "claimedAt": "2026-12-19T12:10:00Z",
+      "releasedAt": null,
+      "completedAt": null
+    },
+    {
+      "claimId": "clm-004",
+      "bundleId": "bnd-018",
+      "volunteerId": "vol-neha-04",
+      "shelterId": "shl-05",
+      "requestId": "req-005",
+      "status": "active",
+      "claimedAt": "2026-12-19T13:15:00Z",
+      "releasedAt": null,
+      "completedAt": null
+    },
+    {
+      "claimId": "clm-005",
+      "bundleId": "bnd-004",
+      "volunteerId": "vol-rahul-01",
+      "shelterId": "shl-03",
+      "requestId": "req-003",
+      "status": "completed",
+      "claimedAt": "2026-12-19T09:10:00Z",
+      "releasedAt": null,
+      "completedAt": "2026-12-19T10:05:00Z"
+    },
+    {
+      "claimId": "clm-006",
+      "bundleId": "bnd-009",
+      "volunteerId": "vol-priya-02",
+      "shelterId": "shl-02",
+      "requestId": null,
+      "status": "completed",
+      "claimedAt": "2026-12-19T10:30:00Z",
+      "releasedAt": null,
+      "completedAt": "2026-12-19T11:20:00Z"
+    },
+    {
+      "claimId": "clm-007",
+      "bundleId": "bnd-014",
+      "volunteerId": "vol-amit-03",
+      "shelterId": "shl-01",
+      "requestId": null,
+      "status": "completed",
+      "claimedAt": "2026-12-19T11:40:00Z",
+      "releasedAt": null,
+      "completedAt": "2026-12-19T12:25:00Z"
+    }
+  ]
+}
