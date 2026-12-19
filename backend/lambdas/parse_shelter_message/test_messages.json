@@ -1,0 +1,142 @@
+[
+  {
+    "id": "msg-01",
+    "language": "English",
+    "message": "Urgent: Need 30 blankets at Kashmere Gate Rain Basera before 10 PM tonight, cold wave alert.",
+    "mockBedrockOutput": {
+      "item": "blanket",
+      "qty": 30,
+      "urgency": "critical",
+      "location": "Kashmere Gate Rain Basera",
+      "deadline": "2026-12-19T22:00:00+05:30",
+      "confidence": 0.96
+    },
+    "expectedFallback": false
+  },
+  {
+    "id": "msg-02",
+    "language": "Hinglish",
+    "message": "Bhaiya Anand Vihar ISBT shelter pe aaj raat 11 baje tak 25 kambal turant chahiye, bheed bahut badh gayi hai.",
+    "mockBedrockOutput": {
+      "item": "blanket",
+      "qty": 25,
+      "urgency": "critical",
+      "location": "Anand Vihar ISBT Rain Basera",
+      "deadline": "2026-12-19T23:00:00+05:30",
+      "confidence": 0.93
+    },
+    "expectedFallback": false
+  },
+  {
+    "id": "msg-03",
+    "language": "English",
+    "message": "AIIMS Safdarjung Night Shelter requests 15 warm jackets for patient attendants by tomorrow 8 AM.",
+    "mockBedrockOutput": {
+      "item": "jacket",
+      "qty": 15,
+      "urgency": "high",
+      "location": "AIIMS Safdarjung Night Shelter",
+      "deadline": "2026-12-20T08:00:00+05:30",
+      "confidence": 0.94
+    },
+    "expectedFallback": false
+  },
+  {
+    "id": "msg-04",
+    "language": "Hinglish",
+    "message": "Jama Masjid Gate 3 night shelter mein kal subah tak 20 winter jackets bhej do please, zaroori hai.",
+    "mockBedrockOutput": {
+      "item": "jacket",
+      "qty": 20,
+      "urgency": "high",
+      "location": "Jama Masjid Night Shelter",
+      "deadline": "2026-12-20T09:00:00+05:30",
+      "confidence": 0.91
+    },
+    "expectedFallback": false
+  },
+  {
+    "id": "msg-05",
+    "language": "English",
+    "message": "Nizamuddin Basti shelter could use 12 extra blankets this week whenever a volunteer passes by.",
+    "mockBedrockOutput": {
+      "item": "blanket",
+      "qty": 12,
+      "urgency": "low",
+      "location": "Nizamuddin Basti Winter Shelter",
+      "deadline": null,
+      "confidence": 0.88
+    },
+    "expectedFallback": false
+  },
+  {
+    "id": "msg-06",
+    "language": "Hinglish",
+    "message": "Safdarjung hospital ke bahar 18 garam jacket chahiye shaam 7 baje se pehle, thand tez hai.",
+    "mockBedrockOutput": {
+      "item": "jacket",
+      "qty": 18,
+      "urgency": "high",
+      "location": "AIIMS Safdarjung Night Shelter",
+      "deadline": "2026-12-19T19:00:00+05:30",
+      "confidence": 0.90
+    },
+    "expectedFallback": false
+  },
+  {
+    "id": "msg-07",
+    "language": "English",
+    "message": "Please send 40 blankets to Rohini Sector 7 shelter by midnight, 50 new arrivals expected.",
+    "mockBedrockOutput": {
+      "item": "blanket",
+      "qty": 40,
+      "urgency": "critical",
+      "location": "Rohini Sector 7",
+      "deadline": "2026-12-20T00:00:00+05:30",
+      "confidence": 0.92
+    },
+    "expectedFallback": false
+  },
+  {
+    "id": "msg-08",
+    "language": "Hinglish",
+    "message": "Nizamuddin flyover ke neeche rain basera mein 10 kambal normal priority par bhej dena kal dopahar tak.",
+    "mockBedrockOutput": {
+      "item": "blanket",
+      "qty": 10,
+      "urgency": "medium",
+      "location": "Nizamuddin Basti Winter Shelter",
+      "deadline": "2026-12-20T14:00:00+05:30",
+      "confidence": 0.87
+    },
+    "expectedFallback": false
+  },
+  {
+    "id": "msg-09",
+    "language": "Hinglish",
+    "message": "Yahan thoda saaman bhej do jaldi, log aa rahe hain.",
+    "mockBedrockOutput": {
+      "item": "blanket",
+      "qty": 10,
+      "urgency": "medium",
+      "location": "Unknown",
+      "deadline": null,
+      "confidence": 0.42
+    },
+    "expectedFallback": true
+  },
+  {
+    "id": "msg-10",
+    "language": "English",
+    "message": "Need warm stuff near metro gate soon, maybe 15 or 20?",
+    "mockBedrockOutput": {
+      "item": "jacket",
+      "qty": 15,
+      "urgency": "medium",
+      "location": "Metro Gate",
+      "deadline": null,
+      "confidence": 0.55
+    },
+    "expectedFallback": true
+  }
+]
