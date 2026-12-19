@@ -12,6 +12,8 @@ venv/
 
 # Node / AWS
 node_modules/
+dist/
+*.tsbuildinfo
 .aws-sam/
 cdk.out/
 .env
